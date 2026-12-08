@@ -1,55 +1,43 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Details</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title', 'Student Details')
+
+@section('content')
     <h1>Student Details</h1>
 
-    @if(session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
+    <div class="detail-list">
+        <div class="detail-row">
+            <span class="detail-label">ID</span>
+            <span>{{ $student->id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Name</span>
+            <span>{{ $student->name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Email</span>
+            <span>{{ $student->email }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Phone</span>
+            <span>{{ $student->phone }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Address</span>
+            <span>{{ $student->address ?? 'Not available' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Date of Birth</span>
+            <span>{{ $student->date_of_birth?->format('d M Y') ?? 'Not available' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Age</span>
+            <span>{{ $student->age ?? 'Not available' }}</span>
+        </div>
+    </div>
 
-    <p>
-        <strong>ID:</strong>
-        {{ $student->id }}
-    </p>
-
-    <p>
-        <strong>Name:</strong>
-        {{ $student->name }}
-    </p>
-
-    <p>
-        <strong>Email:</strong>
-        {{ $student->email }}
-    </p>
-
-    <p>
-        <strong>Phone:</strong>
-        {{ $student->phone }}
-    </p>
-
-    <p>
-        <strong>Address:</strong>
-        {{ $student->address }}
-    </p>
-
-    <p>
-        <strong>Date of Birth:</strong>
-        {{ $student->date_of_birth }}
-    </p>
-
-    <a href="/students/{{ $student->id }}/edit">
-        Edit Student
-    </a>
-
-    <br>
-
-    <a href="/students">
-        Back to Students
-    </a>
-
-</body>
-</html>
+    <div class="form-actions">
+        <a class="btn btn-primary" href="{{ route('students.edit', $student) }}">Edit Student</a>
+        <a class="btn btn-secondary" href="{{ route('students.index') }}">Back to Students</a>
+    </div>
+@endsection

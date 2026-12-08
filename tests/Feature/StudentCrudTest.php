@@ -70,7 +70,11 @@ class StudentCrudTest extends TestCase
 
         $this->get("/students/{$student->id}")
             ->assertOk()
-            ->assertSee('Charlie Brown');
+            ->assertSee('Charlie Brown')
+            ->assertSee('Not available');
+
+        $this->get('/students/9999')
+            ->assertNotFound();
 
         $this->get("/students/{$student->id}/edit")
             ->assertOk()
