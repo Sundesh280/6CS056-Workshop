@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,7 +13,9 @@ class StudentCrudTest extends TestCase
 
     public function test_students_list_displays_empty_state_and_records(): void
     {
-        $this->get('/students')
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/students')
             ->assertOk()
             ->assertSee('No students found.');
 
@@ -22,7 +25,7 @@ class StudentCrudTest extends TestCase
             'phone' => '1234567890',
         ]);
 
-        $this->get('/students')
+        $this->actingAs($user)->get('/students')
             ->assertOk()
             ->assertSee($student->name)
             ->assertSee($student->email);
@@ -30,14 +33,16 @@ class StudentCrudTest extends TestCase
 
     public function test_student_can_be_created_and_validated(): void
     {
-        $this->get('/students/create')
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/students/create')
             ->assertOk()
             ->assertSee('Create Student');
 
-        $this->post('/students', [])
+        $this->actingAs($user)->post('/students', [])
             ->assertSessionHasErrors(['name', 'email', 'phone']);
 
-        $response = $this->post('/students', [
+        $response = $this->actingAs($user)->post('/students', [
             'name' => 'Bob Jones',
             'email' => 'bob@example.com',
             'phone' => '9876543210',
@@ -56,6 +61,7 @@ class StudentCrudTest extends TestCase
 
     public function test_student_detail_and_edit_update_work_with_unique_email_rule(): void
     {
+        $user = User::factory()->create();
         $student = Student::create([
             'name' => 'Charlie Brown',
             'email' => 'charlie@example.com',
@@ -68,27 +74,27 @@ class StudentCrudTest extends TestCase
             'phone' => '5555678',
         ]);
 
-        $this->get("/students/{$student->id}")
+        $this->actingAs($user)->get("/students/{$student->id}")
             ->assertOk()
             ->assertSee('Charlie Brown')
             ->assertSee('Not available');
 
-        $this->get('/students/9999')
+        $this->actingAs($user)->get('/students/9999')
             ->assertNotFound();
 
-        $this->get("/students/{$student->id}/edit")
+        $this->actingAs($user)->get("/students/{$student->id}/edit")
             ->assertOk()
             ->assertSee('charlie@example.com');
 
         // Updating with another student's email fails validation
-        $this->put("/students/{$student->id}", [
+        $this->actingAs($user)->put("/students/{$student->id}", [
             'name' => 'Charlie Updated',
             'email' => $other->email,
             'phone' => '5551234',
         ])->assertSessionHasErrors(['email']);
 
         // Updating while keeping own email succeeds
-        $this->put("/students/{$student->id}", [
+        $this->actingAs($user)->put("/students/{$student->id}", [
             'name' => 'Charlie Updated',
             'email' => 'charlie@example.com',
             'phone' => '5559999',
@@ -106,18 +112,58 @@ class StudentCrudTest extends TestCase
 
     public function test_student_can_be_deleted(): void
     {
+        $user = User::factory()->create();
         $student = Student::create([
             'name' => 'Eve Adams',
             'email' => 'eve@example.com',
             'phone' => '5550000',
         ]);
 
-        $this->delete("/students/{$student->id}")
+        $this->actingAs($user)->delete("/students/{$student->id}")
             ->assertRedirect('/students')
             ->assertSessionHas('success', 'Student deleted successfully!');
 
         $this->assertDatabaseMissing('students', [
             'id' => $student->id,
         ]);
+    }
+
+    public function test_students_are_shared_across_users_and_admin(): void
+    {
+        $firstUser = User::factory()->create();
+        $secondUser = User::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($firstUser)->post('/students', [
+            'name' => 'Shared Student',
+            'email' => 'shared@example.com',
+            'phone' => '1234567890',
+        ])->assertRedirect('/students');
+
+        $student = Student::where('email', 'shared@example.com')->firstOrFail();
+
+        $this->actingAs($secondUser)->get('/students')
+            ->assertOk()
+            ->assertSee('Shared Student');
+
+        $this->actingAs($secondUser)->get("/students/{$student->id}")
+            ->assertOk()
+            ->assertSee('shared@example.com');
+
+        $this->actingAs($admin)->put("/students/{$student->id}", [
+            'name' => 'Admin Updated Student',
+            'email' => 'shared@example.com',
+            'phone' => '0987654321',
+        ])->assertRedirect("/students/{$student->id}");
+
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'name' => 'Admin Updated Student',
+        ]);
+
+        $this->actingAs($admin)->delete("/students/{$student->id}")
+            ->assertRedirect('/students');
+
+        $this->assertDatabaseMissing('students', ['id' => $student->id]);
     }
 }

@@ -40,7 +40,8 @@
             margin-right: 12px;
         }
 
-        .navbar a.nav-link {
+        .navbar a.nav-link,
+        .navbar button.nav-link {
             color: #cbd5e1;
             text-decoration: none;
             font-weight: 500;
@@ -50,9 +51,17 @@
         }
 
         .navbar a.nav-link:hover,
-        .navbar a.nav-link.active {
+        .navbar a.nav-link.active,
+        .navbar button.nav-link:hover {
             background-color: #1e293b;
             color: #ffffff;
+        }
+
+        .navbar button.nav-link {
+            background: none;
+            border: 0;
+            cursor: pointer;
+            font: inherit;
         }
 
         .container {
@@ -208,6 +217,7 @@
         .form-group input[type="email"],
         .form-group input[type="date"],
         .form-group input[type="number"],
+        .form-group input[type="password"],
         .form-group select,
         .form-group textarea {
             width: 100%;
@@ -292,11 +302,7 @@
 </head>
 <body>
     <nav class="navbar">
-        <div class="navbar-inner">
-            <a class="navbar-brand" href="{{ route('students.index') }}">Training Institute</a>
-            <a class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}" href="{{ route('students.index') }}">Students</a>
-            <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
-        </div>
+        <x-navbar />
     </nav>
 
     <div class="container">
