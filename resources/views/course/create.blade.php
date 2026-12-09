@@ -7,7 +7,7 @@
 
     @include('partials.errors')
 
-    <form action="{{ route('courses.store') }}" method="POST">
+    <form action="{{ route($routePrefix . 'courses.store') }}" method="POST">
         @csrf
 
         <div class="form-group">
@@ -58,7 +58,7 @@
 
         <div class="form-actions">
             <button class="btn btn-primary" type="submit">Create Course</button>
-            <a class="btn btn-secondary" href="{{ route('courses.index') }}">Back to Courses</a>
+            <a class="btn btn-secondary" href="{{ route($routePrefix . 'courses.index') }}">Back to Courses</a>
         </div>
     </form>
 @endsection

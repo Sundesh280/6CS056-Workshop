@@ -31,7 +31,7 @@ class CourseController extends Controller
         $course = $request->user()->courses()->create($request->validated());
 
         return redirect()
-            ->route('courses.index')
+            ->route($this->resourceRoute('courses.index'))
             ->with('success', "Course {$course->name} created successfully!");
     }
 
@@ -56,7 +56,7 @@ class CourseController extends Controller
         $course->update($request->validated());
 
         return redirect()
-            ->route('courses.show', $course)
+            ->route($this->resourceRoute('courses.show'), $course)
             ->with('success', 'Course updated successfully!');
     }
 
@@ -67,7 +67,7 @@ class CourseController extends Controller
         $course->delete();
 
         return redirect()
-            ->route('courses.index')
+            ->route($this->resourceRoute('courses.index'))
             ->with('success', 'Course deleted successfully!');
     }
 }

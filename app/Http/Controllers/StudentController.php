@@ -25,7 +25,7 @@ class StudentController extends Controller
         $student = Student::create($request->validated());
 
         return redirect()
-            ->route('students.index')
+            ->route($this->resourceRoute('students.index'))
             ->with('success', "Student {$student->name} created successfully!");
     }
 
@@ -44,7 +44,7 @@ class StudentController extends Controller
         $student->update($request->validated());
 
         return redirect()
-            ->route('students.show', $student)
+            ->route($this->resourceRoute('students.show'), $student)
             ->with('success', 'Student updated successfully!');
     }
 
@@ -53,7 +53,7 @@ class StudentController extends Controller
         $student->delete();
 
         return redirect()
-            ->route('students.index')
+            ->route($this->resourceRoute('students.index'))
             ->with('success', 'Student deleted successfully!');
     }
 }

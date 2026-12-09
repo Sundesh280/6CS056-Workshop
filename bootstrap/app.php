@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectUsersTo(fn () => route('courses.index'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->role === 'admin'
+            ? route('admin.courses.index')
+            : route('courses.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -50,8 +50,22 @@ class AuthAuthorizationTest extends TestCase
         ])->assertSessionHasErrors(['name', 'email', 'password']);
 
         $this->post('/register', [
+            'name' => 'Workshop123',
+            'email' => 'valid@example.com',
+            'password' => 'Password@123',
+            'password_confirmation' => 'Password@123',
+        ])->assertSessionHasErrors(['name']);
+
+        $this->post('/register', [
             'name' => 'Duplicate User',
             'email' => 'taken@example.com',
+            'password' => 'Password@123',
+            'password_confirmation' => 'Password@123',
+        ])->assertSessionHasErrors(['email']);
+
+        $this->post('/register', [
+            'name' => 'Numeric Email User',
+            'email' => '1234@gmail.com',
             'password' => 'Password@123',
             'password_confirmation' => 'Password@123',
         ])->assertSessionHasErrors(['email']);
@@ -90,7 +104,8 @@ class AuthAuthorizationTest extends TestCase
         $this->withSession(['logout_marker' => 'present'])
             ->post('/logout')
             ->assertRedirect('/login')
-            ->assertSessionMissing('logout_marker');
+            ->assertSessionMissing('logout_marker')
+            ->assertSessionHas('success', 'Logged out successfully!');
 
         $this->assertGuest();
         $this->get('/courses')->assertRedirect('/login');
@@ -197,7 +212,7 @@ class AuthAuthorizationTest extends TestCase
         $this->post('/login', [
             'email' => 'admin@example.com',
             'password' => 'Admin@123',
-        ])->assertRedirect('/courses');
+        ])->assertRedirect('/admin/courses');
 
         $userA = User::factory()->create();
         $userB = User::factory()->create();
@@ -216,21 +231,39 @@ class AuthAuthorizationTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Regular users are forbidden from /admin/* routes
+        $this->actingAs($userA)->get('/admin/courses')->assertForbidden();
+        $this->actingAs($userA)->get('/admin/students')->assertForbidden();
+
+        // Admin sees all courses and admin navbar links under /admin/courses and /admin/students
+        $this->actingAs($admin)
+            ->get('/admin/courses')
+            ->assertOk()
+            ->assertSee('Course A')
+            ->assertSee('Course B')
+            ->assertSee(route('admin.courses.index'), false)
+            ->assertSee(route('admin.students.index'), false);
+
+        $this->actingAs($admin)
+            ->get('/admin/students')
+            ->assertOk();
+
+        // /courses also works for admin
         $this->actingAs($admin)
             ->get('/courses')
             ->assertOk()
             ->assertSee('Course A')
             ->assertSee('Course B');
 
-        $this->actingAs($admin)->get(route('courses.show', $courseA))->assertOk();
-        $this->actingAs($admin)->get(route('courses.edit', $courseB))->assertOk();
-        $this->actingAs($admin)->put(route('courses.update', $courseB), [
+        $this->actingAs($admin)->get(route('admin.courses.show', $courseA))->assertOk();
+        $this->actingAs($admin)->get(route('admin.courses.edit', $courseB))->assertOk();
+        $this->actingAs($admin)->put(route('admin.courses.update', $courseB), [
             'name' => 'Course B Updated By Admin',
             'duration' => '6 weeks',
             'fee' => 250,
             'difficulty' => 'Medium',
             'is_active' => true,
-        ])->assertRedirect(route('courses.show', $courseB));
+        ])->assertRedirect(route('admin.courses.show', $courseB));
 
         $this->assertDatabaseHas('courses', [
             'id' => $courseB->id,
@@ -238,8 +271,8 @@ class AuthAuthorizationTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('courses.destroy', $courseA))
-            ->assertRedirect(route('courses.index'));
+            ->delete(route('admin.courses.destroy', $courseA))
+            ->assertRedirect(route('admin.courses.index'));
 
         $this->assertDatabaseMissing('courses', ['id' => $courseA->id]);
     }

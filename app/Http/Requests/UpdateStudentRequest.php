@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\EmailHasLetter;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,11 +16,12 @@ class UpdateStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'          => 'required|string|max:255',
+            'name'          => ['required', 'string', 'max:255', 'regex:/^[\pL ]+$/u'],
             'email'         => [
                 'required',
                 'email',
                 'max:255',
+                new EmailHasLetter(),
                 Rule::unique('students', 'email')
                     ->ignore($this->route('student')),
             ],

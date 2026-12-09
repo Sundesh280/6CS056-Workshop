@@ -2,8 +2,9 @@
     <a class="navbar-brand" href="{{ route('welcome') }}">Training Institute</a>
 
     @auth
-        <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Courses</a>
-        <a class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}" href="{{ route('students.index') }}">Students</a>
+        @php($navPrefix = auth()->user()->role === 'admin' ? 'admin.' : '')
+        <a class="nav-link {{ request()->routeIs('courses.*', 'admin.courses.*') ? 'active' : '' }}" href="{{ route($navPrefix . 'courses.index') }}">Courses</a>
+        <a class="nav-link {{ request()->routeIs('students.*', 'admin.students.*') ? 'active' : '' }}" href="{{ route($navPrefix . 'students.index') }}">Students</a>
         <form action="{{ route('logout') }}" method="POST" style="margin-left:auto">
             @csrf
             <button class="nav-link" type="submit">Log Out</button>

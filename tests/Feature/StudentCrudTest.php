@@ -42,6 +42,18 @@ class StudentCrudTest extends TestCase
         $this->actingAs($user)->post('/students', [])
             ->assertSessionHasErrors(['name', 'email', 'phone']);
 
+        $this->actingAs($user)->post('/students', [
+            'name' => 'Student123',
+            'email' => 'student@example.com',
+            'phone' => '9876543210',
+        ])->assertSessionHasErrors(['name']);
+
+        $this->actingAs($user)->post('/students', [
+            'name' => 'Numeric Email Student',
+            'email' => '1234@gmail.com',
+            'phone' => '9876543210',
+        ])->assertSessionHasErrors(['email']);
+
         $response = $this->actingAs($user)->post('/students', [
             'name' => 'Bob Jones',
             'email' => 'bob@example.com',
@@ -87,6 +99,12 @@ class StudentCrudTest extends TestCase
             ->assertSee('charlie@example.com');
 
         // Updating with another student's email fails validation
+        $this->actingAs($user)->put("/students/{$student->id}", [
+            'name' => 'Charlie123',
+            'email' => 'charlie@example.com',
+            'phone' => '5551234',
+        ])->assertSessionHasErrors(['name']);
+
         $this->actingAs($user)->put("/students/{$student->id}", [
             'name' => 'Charlie Updated',
             'email' => $other->email,

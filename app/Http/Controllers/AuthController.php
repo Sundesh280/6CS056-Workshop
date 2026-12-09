@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\EmailHasLetter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +33,11 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('courses.index'));
+        $defaultRoute = Auth::user()?->role === 'admin'
+            ? route('admin.courses.index')
+            : route('courses.index');
+
+        return redirect()->intended($defaultRoute);
     }
 
     public function showRegister(): View
@@ -43,8 +48,8 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[\pL ]+$/u'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', new EmailHasLetter()],'regex:/^(?=.*[a-zA-Z])[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/',
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -66,6 +71,8 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()
+            ->route('login')
+            ->with('success', 'Logged out successfully!');
     }
 }

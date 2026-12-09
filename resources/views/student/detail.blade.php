@@ -37,7 +37,7 @@
     </div>
 
     <div class="form-actions">
-        <a class="btn btn-primary" href="{{ route('students.edit', $student) }}">Edit Student</a>
-        <a class="btn btn-secondary" href="{{ route('students.index') }}">Back to Students</a>
+        <a class="btn btn-primary" href="{{ route($routePrefix . 'students.edit', $student) }}">Edit Student</a>
+        <a class="btn btn-secondary" href="{{ route($routePrefix . 'students.index') }}">Back to Students</a>
     </div>
 @endsection

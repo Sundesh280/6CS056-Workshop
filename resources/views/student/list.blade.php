@@ -5,7 +5,7 @@
 @section('content')
     <div class="page-header">
         <h1>Students</h1>
-        <a class="btn btn-primary" href="{{ route('students.create') }}">Create Student</a>
+        <a class="btn btn-primary" href="{{ route($routePrefix . 'students.create') }}">Create Student</a>
     </div>
 
     <table>
@@ -29,11 +29,11 @@
                     <td>{{ $student->age ?? 'N/A' }}</td>
                     <td>
                         <div class="actions">
-                            <a class="btn btn-secondary btn-sm" href="{{ route('students.show', $student) }}">View</a>
-                            <a class="btn btn-secondary btn-sm" href="{{ route('students.edit', $student) }}">Edit</a>
+                            <a class="btn btn-secondary btn-sm" href="{{ route($routePrefix . 'students.show', $student) }}">View</a>
+                            <a class="btn btn-secondary btn-sm" href="{{ route($routePrefix . 'students.edit', $student) }}">Edit</a>
 
                             <form
-                                action="{{ route('students.destroy', $student) }}"
+                                action="{{ route($routePrefix . 'students.destroy', $student) }}"
                                 method="POST"
                                 style="display:inline"
                             >

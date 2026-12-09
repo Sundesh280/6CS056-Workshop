@@ -20,4 +20,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('students', StudentController::class);
     Route::resource('courses', CourseController::class);
+
+    Route::prefix('admin')
+        ->name('admin.')
+        ->middleware('can:access-admin')
+        ->group(function () {
+            Route::resource('students', StudentController::class);
+            Route::resource('courses', CourseController::class);
+        });
 });
