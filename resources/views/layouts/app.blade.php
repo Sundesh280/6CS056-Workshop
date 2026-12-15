@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Training Institute')</title>
     <style>
         * {
@@ -214,6 +215,7 @@
         }
 
         .form-group input[type="text"],
+        .form-group input[type="search"],
         .form-group input[type="email"],
         .form-group input[type="date"],
         .form-group input[type="number"],

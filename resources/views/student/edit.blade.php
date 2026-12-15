@@ -38,6 +38,10 @@
                 id="phone"
                 name="phone"
                 value="{{ old('phone', $student->phone) }}"
+                maxlength="10"
+                inputmode="numeric"
+                pattern="[0-9]{1,10}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
             >
         </div>
 

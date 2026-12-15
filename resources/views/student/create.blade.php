@@ -22,7 +22,16 @@
 
         <div class="form-group">
             <label for="phone">Phone</label>
-            <input type="text" id="phone" name="phone" value="{{ old('phone') }}">
+            <input
+                type="text"
+                id="phone"
+                name="phone"
+                value="{{ old('phone') }}"
+                maxlength="10"
+                inputmode="numeric"
+                pattern="[0-9]{1,10}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+            >
         </div>
 
         <div class="form-group">

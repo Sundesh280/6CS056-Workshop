@@ -25,7 +25,7 @@ class UpdateStudentRequest extends FormRequest
                 Rule::unique('students', 'email')
                     ->ignore($this->route('student')),
             ],
-            'phone'         => 'required|string|max:20',
+            'phone'         => ['required', 'string', 'max:10', 'regex:/^[0-9]{1,10}$/'],
             'address'       => 'nullable|string|max:500',
             'date_of_birth' => 'nullable|date',
         ];
