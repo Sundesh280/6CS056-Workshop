@@ -11,13 +11,9 @@ class StudentCrudTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_students_list_displays_empty_state_and_records(): void
+    public function test_students_list_view_loads_empty_and_data_endpoint_returns_records(): void
     {
         $user = User::factory()->create();
-
-        $this->actingAs($user)->get('/students')
-            ->assertOk()
-            ->assertSee('No students found.');
 
         $student = Student::create([
             'name' => 'Alice Smith',
@@ -27,8 +23,49 @@ class StudentCrudTest extends TestCase
 
         $this->actingAs($user)->get('/students')
             ->assertOk()
-            ->assertSee($student->name)
-            ->assertSee($student->email);
+            ->assertDontSee($student->name)
+            ->assertDontSee($student->email);
+
+        $this->actingAs($user)->getJson('/students/data?page=1')
+            ->assertOk()
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 1)
+            ->assertJsonPath('students.0.name', $student->name)
+            ->assertJsonPath('students.0.email', $student->email);
+    }
+
+    public function test_students_data_endpoint_paginates_and_searches(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 7) as $i) {
+            Student::create([
+                'name' => $i === 7 ? 'John Doe' : "Student {$i}",
+                'email' => ($i === 7 ? 'john' : "student{$i}") . '@example.com',
+                'phone' => '1234567890',
+            ]);
+        }
+
+        $this->actingAs($user)->getJson('/students/data?page=1')
+            ->assertOk()
+            ->assertJsonCount(3, 'students')
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 3);
+
+        $this->actingAs($user)->getJson('/students/data?page=3')
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonPath('current_page', 3);
+
+        $this->actingAs($user)->getJson('/students/data?search=john&page=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'students')
+            ->assertJsonPath('students.0.name', 'John Doe')
+            ->assertJsonPath('last_page', 1);
+
+        $this->actingAs($user)->getJson('/students/data?search=zzzz&page=1')
+            ->assertOk()
+            ->assertJsonCount(0, 'students');
     }
 
     public function test_student_can_be_created_and_validated(): void
